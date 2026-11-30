@@ -2,76 +2,77 @@
 
 namespace App\Http\Controllers\Guest;
 
-use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Guest\StoreApplicationRequest;
+use App\Models\Institution;
 use App\Models\InternshipApplication;
 use App\Models\InternshipVacancy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class ApplicationController extends Controller
 {
-    public function index(Request $request): View
+    public function index(): View
     {
-        $applications = InternshipApplication::query()
-            ->with(['vacancy.division'])
-            ->where('user_id', $request->user()->id)
+        $applications = InternshipApplication::with(['vacancy.division', 'vacancy.period', 'institution'])
+            ->where('user_id', Auth::id())
             ->latest()
             ->paginate(10);
 
-        return view('guest.applications.index', [
-            'applications' => $applications,
-        ]);
+        return view('guest.applications.index', compact('applications'));
     }
 
     public function create(Request $request): View
     {
-        $vacancies = InternshipVacancy::query()
-            ->with('division')
+        $vacancies = InternshipVacancy::with(['division', 'period'])
             ->open()
             ->orderBy('title')
             ->get();
 
-        $selectedVacancyId = $request->integer('vacancy');
+        $institutions = Institution::orderBy('name')->get();
+        $selectedVacancyId = $request->query('vacancy_id');
 
-        return view('guest.applications.create', [
-            'vacancies' => $vacancies,
-            'selectedVacancyId' => $selectedVacancyId,
-            'user' => $request->user(),
-        ]);
+        return view('guest.applications.create', compact('vacancies', 'institutions', 'selectedVacancyId'));
     }
 
-    public function store(StoreApplicationRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $vacancy = InternshipVacancy::findOrFail($request->integer('internship_vacancy_id'));
+        $validated = $request->validate([
+            'internship_vacancy_id' => ['required', 'exists:internship_vacancies,id'],
+            'institution_id' => ['required', 'exists:institutions,id'],
+            'major' => ['required', 'string', 'max:255'],
+            'semester' => ['required', 'integer', 'min:1', 'max:14'],
+            'phone' => ['required', 'string', 'max:20'],
+            'cv_file' => ['required', 'file', 'mimes:pdf', 'max:2048'],
+            'notes' => ['nullable', 'string'],
+        ]);
 
-        if (! $vacancy->isOpen()) {
-            return back()
-                ->withInput()
-                ->withErrors(['internship_vacancy_id' => 'Maaf, lowongan magang ini sudah ditutup atau melewati batas waktu.']);
-        }
-
-        $alreadyApplied = InternshipApplication::query()
-            ->where('user_id', $user->id)
-            ->where('internship_vacancy_id', $vacancy->id)
+        $exists = InternshipApplication::where('user_id', Auth::id())
+            ->where('internship_vacancy_id', $validated['internship_vacancy_id'])
             ->exists();
 
-        if ($alreadyApplied) {
+        if ($exists) {
             return back()
-                ->withInput()
-                ->withErrors(['internship_vacancy_id' => 'Anda sudah pernah mendaftar pada lowongan ini.']);
+                ->withErrors(['internship_vacancy_id' => 'Anda sudah mendaftar pada lowongan ini.'])
+                ->withInput();
         }
 
+        $cvPath = $request->file('cv_file')->store('cvs', 'public');
+
         InternshipApplication::create([
-            ...$request->validated(),
-            'user_id' => $user->id,
-            'status' => ApplicationStatus::Pending,
+            'user_id' => Auth::id(),
+            'internship_vacancy_id' => $validated['internship_vacancy_id'],
+            'institution_id' => $validated['institution_id'],
+            'major' => $validated['major'],
+            'semester' => $validated['semester'],
+            'phone' => $validated['phone'],
+            'cv_path' => $cvPath,
+            'notes' => $validated['notes'] ?? null,
+            'status' => 'pending',
         ]);
 
         return redirect()->route('applications.index')
-            ->with('status', 'Pendaftaran magang berhasil dikirim dan menunggu proses seleksi.');
+            ->with('status', 'Pendaftaran magang berhasil dikirim.');
     }
 }

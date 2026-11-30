@@ -36,6 +36,11 @@ class InternshipVacancy extends Model
         ];
     }
 
+    public function period(): BelongsTo
+{
+    return $this->belongsTo(InternshipPeriod::class, 'internship_period_id');
+}
+
     public function division(): BelongsTo
     {
         return $this->belongsTo(Division::class);

@@ -23,11 +23,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'reviewed_by',
     'reviewed_at',
     'review_notes',
+    'institution_id',
+    'major',
+    'semester',
+    'phone',
+    'notes',
 ])]
 class InternshipApplication extends Model
 {
     use HasFactory;
 
+    public function institution(): BelongsTo
+    {
+        return $this->belongsTo(Institution::class);
+    }
+    
     protected function casts(): array
     {
         return [

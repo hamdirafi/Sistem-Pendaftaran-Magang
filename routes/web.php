@@ -33,6 +33,9 @@ Route::middleware(['auth', 'role:guest'])->group(function (): void {
     Route::get('/pendaftaran/create', [ApplicationController::class, 'create'])->name('applications.create');
     Route::post('/pendaftaran', [ApplicationController::class, 'store'])->name('applications.store');
 });
+Route::get('/applications', [\App\Http\Controllers\Guest\ApplicationController::class, 'index'])->name('guest.applications.index');
+Route::get('/applications/create', [\App\Http\Controllers\Guest\ApplicationController::class, 'create'])->name('guest.applications.create');
+Route::post('/applications', [\App\Http\Controllers\Guest\ApplicationController::class, 'store'])->name('guest.applications.store');
 
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
@@ -54,4 +57,8 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export', [ReportController::class, 'exportCsv'])->name('reports.export');
+
+        Route::resource('periods', \App\Http\Controllers\Admin\PeriodController::class);
+Route::resource('institutions', \App\Http\Controllers\Admin\InstitutionController::class);
+Route::resource('vacancies', \App\Http\Controllers\Admin\VacancyController::class);
     });
