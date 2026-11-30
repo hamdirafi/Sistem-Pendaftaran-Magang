@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Portal Magang') | Sistem Pendaftaran Magang</title>
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpeg') }}">
     <script src="{{ asset('js/portal.js') }}" defer></script>
 </head>
 <body>
@@ -13,7 +14,7 @@
     <header class="site-header">
         <div class="container header-inner">
             <a href="{{ route('home') }}" class="brand-link">
-                <span class="brand-badge" aria-hidden="true">PM</span>
+                <img src="{{ asset('images/logo.jpeg') }}" alt="Logo Portal Pendaftaran Magang" style="height: 36px; width: auto; border-radius: 6px; object-fit: contain;">
                 <span>Portal Pendaftaran Magang</span>
             </a>
 
