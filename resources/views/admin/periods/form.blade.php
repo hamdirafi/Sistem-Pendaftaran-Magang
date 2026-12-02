@@ -41,9 +41,12 @@
             </div>
         </div>
 
-        <button type="submit" class="btn btn-primary">
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
             {{ $period->exists ? 'Simpan Perubahan' : 'Simpan Periode' }}
-        </button>
+            </button>
+            <a href="{{ route('admin.periods.index') }}" class="btn btn-secondary">Batal</a>
+        </div>
     </form>
 </section>
 @endsection

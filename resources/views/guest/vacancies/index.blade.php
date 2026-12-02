@@ -13,7 +13,7 @@
     @endif
 </div>
 
-<section class="card" style="margin-bottom: 1.5rem;">
+<section class="card mb-lg" aria-label="Pencarian dan filter lowongan">
     <search>
         <form method="GET" action="{{ route('vacancies.index') }}" class="filter-bar">
             <div class="field">
@@ -33,7 +33,7 @@
                 </select>
             </div>
 
-            <div style="display: flex; gap: 0.5rem;">
+            <div class="filter-bar-actions">
                 <button type="submit" class="btn btn-primary">Filter</button>
                 <a href="{{ route('vacancies.index') }}" class="btn btn-secondary">Reset</a>
             </div>
@@ -43,35 +43,49 @@
 
 @if ($vacancies->isEmpty())
     <div class="card">
-        <p style="margin: 0; color: var(--text-secondary);">Tidak ada lowongan magang yang sesuai dengan pencarian Anda.</p>
+        <div class="empty-state">
+            <strong>Lowongan tidak ditemukan</strong>
+            <p>Tidak ada lowongan magang yang sesuai dengan pencarian Anda.</p>
+            <a href="{{ route('vacancies.index') }}" class="btn btn-secondary btn-sm">Reset Pencarian</a>
+        </div>
     </div>
 @else
     <div class="cards-grid">
         @foreach ($vacancies as $vacancy)
             @php($hasApplied = in_array($vacancy->id, $appliedVacancyIds, true))
-            <article class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
-                <div>
-                    <div style="display: flex; justify-content: space-between; gap: 0.5rem; align-items: center;">
+            <article class="card vacancy-card">
+                <div class="vacancy-card__body">
+                    <div class="vacancy-card__top">
                         <span class="badge badge-info">{{ $vacancy->division->name ?? '-' }}</span>
                         @if ($hasApplied)
-                            <span class="badge badge-success">Sudah Dilamar</span>
+                            <span class="badge badge-success badge-dot">Sudah Dilamar</span>
                         @endif
                     </div>
 
-                    <h2 style="margin: 0.7rem 0 0.4rem; font-size: 1.15rem;">{{ $vacancy->title }}</h2>
-                    <p style="margin: 0 0 0.75rem; color: var(--text-secondary); font-size: 0.92rem;">
+                    <h2 class="vacancy-card__title">{{ $vacancy->title }}</h2>
+                    <p class="vacancy-card__excerpt">
                         {{ \Illuminate\Support\Str::limit($vacancy->description, 130) }}
                     </p>
 
-                    <div class="field-hint">
-                        Lokasi: {{ $vacancy->location }} &middot; Kuota: {{ $vacancy->quota }} orang
+                    <dl class="meta-list">
+                        <div>
+                            <dt>Lokasi</dt>
+                            <dd>{{ $vacancy->location }}</dd>
+                        </div>
+                        <div>
+                            <dt>Kuota</dt>
+                            <dd>{{ $vacancy->quota }} orang</dd>
+                        </div>
                         @if ($vacancy->deadline)
-                            <br>Batas daftar: {{ $vacancy->deadline->format('d M Y') }}
+                            <div>
+                                <dt>Batas Daftar</dt>
+                                <dd>{{ $vacancy->deadline->format('d M Y') }}</dd>
+                            </div>
                         @endif
-                    </div>
+                    </dl>
                 </div>
 
-                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+                <div class="vacancy-card__footer">
                     <a href="{{ route('vacancies.show', $vacancy) }}" class="btn btn-secondary btn-sm">Detail</a>
                     @if (auth()->user()->isGuest() && ! $hasApplied)
                         <a href="{{ route('applications.create', ['vacancy' => $vacancy->id]) }}" class="btn btn-primary btn-sm">Daftar Sekarang</a>

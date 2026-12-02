@@ -13,10 +13,11 @@
 
 <section class="card">
     @if ($applications->isEmpty())
-        <p style="margin: 0; color: var(--text-secondary);">
-            Anda belum memiliki pendaftaran magang.
-            <a href="{{ route('vacancies.index') }}" style="font-weight: 600; color: var(--brand-primary);">Lihat lowongan aktif</a>
-        </p>
+        <div class="empty-state">
+            <strong>Belum ada pendaftaran</strong>
+            <p>Anda belum memiliki pendaftaran magang.</p>
+            <a href="{{ route('vacancies.index') }}" class="btn btn-primary btn-sm">Lihat Lowongan Aktif</a>
+        </div>
     @else
         <div class="table-responsive">
             <table class="data-table">
@@ -34,16 +35,16 @@
                 <tbody>
                     @foreach ($applications as $app)
                         <tr>
-                            <td><strong>{{ $app->vacancy->title ?? '-' }}</strong></td>
-                            <td>{{ $app->vacancy->division->name ?? '-' }}</td>
-                            <td>{{ $app->university }} ({{ $app->major }})</td>
-                            <td>{{ $app->created_at?->format('d M Y H:i') }}</td>
-                            <td>
-                                <span class="badge {{ $app->status->badgeClass() }}">
+                            <td data-label="Lowongan"><strong>{{ $app->vacancy->title ?? '-' }}</strong></td>
+                            <td data-label="Divisi">{{ $app->vacancy->division->name ?? '-' }}</td>
+                            <td data-label="Universitas">{{ $app->university }} <span class="field-hint">{{ $app->major }}</span></td>
+                            <td data-label="Tanggal Daftar">{{ $app->created_at?->format('d M Y H:i') }}</td>
+                            <td data-label="Status">
+                                <span class="badge badge-dot {{ $app->status->badgeClass() }}">
                                     {{ $app->status->label() }}
                                 </span>
                             </td>
-                            <td>{{ $app->review_notes ?: '-' }}</td>
+                            <td data-label="Catatan Seleksi">{{ $app->review_notes ?: '-' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

@@ -71,9 +71,12 @@
             <label for="is_active">Divisi aktif menerima peserta magang</label>
         </div>
 
-        <button type="submit" class="btn btn-primary">
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
             {{ $division->exists ? 'Simpan Perubahan' : 'Simpan Divisi' }}
-        </button>
+            </button>
+            <a href="{{ route('admin.divisions.index') }}" class="btn btn-secondary">Batal</a>
+        </div>
     </form>
 </section>
 @endsection

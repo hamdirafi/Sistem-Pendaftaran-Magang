@@ -10,66 +10,70 @@
     </div>
 @endif
 
-<section class="card card-elevated" style="margin-bottom: 1.75rem;">
-    <div class="page-header" style="margin-bottom: 0;">
-        <div style="max-width: 42rem;">
-            <h1 class="page-title">Sistem Pendaftaran Magang</h1>
-            <p class="page-subtitle">
-                Temukan lowongan magang aktif sesuai bidang Anda dan kirimkan pendaftaran secara daring.
-            </p>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem;">
-                @auth
-                    @if (auth()->user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="btn btn-primary">Buka Dashboard Admin</a>
-                    @else
-                        <a href="{{ route('vacancies.index') }}" class="btn btn-primary">Lihat Semua Lowongan</a>
-                        <a href="{{ route('applications.create') }}" class="btn btn-secondary">Buat Pendaftaran Magang</a>
-                    @endif
+<section class="hero" aria-labelledby="hero-heading">
+    <div>
+        <span class="hero-eyebrow">Program Magang</span>
+        <h1 id="hero-heading" class="hero-title">Sistem Pendaftaran Magang</h1>
+        <p class="hero-text">
+            Temukan lowongan magang aktif sesuai bidang Anda dan kirimkan pendaftaran secara daring.
+        </p>
+        <div class="hero-actions">
+            @auth
+                @if (auth()->user()->isAdmin())
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-light">Buka Dashboard Admin</a>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-primary">Masuk ke Portal</a>
-                    <a href="{{ route('register') }}" class="btn btn-secondary">Daftar Akun Guest</a>
-                @endauth
-            </div>
-        </div>
-
-        <div class="stats-grid" style="min-width: 17rem; margin-bottom: 0;">
-            <div class="stat-card">
-                <div class="stat-label">Lowongan Aktif</div>
-                <div class="stat-value">{{ $openCount }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Divisi Aktif</div>
-                <div class="stat-value">{{ $divisionCount }}</div>
-            </div>
+                    <a href="{{ route('vacancies.index') }}" class="btn btn-light">Lihat Semua Lowongan</a>
+                    <a href="{{ route('applications.create') }}" class="btn btn-outline-light">Buat Pendaftaran Magang</a>
+                @endif
+            @else
+                <a href="{{ route('login') }}" class="btn btn-light">Masuk ke Portal</a>
+                <a href="{{ route('register') }}" class="btn btn-outline-light">Daftar Akun Guest</a>
+            @endauth
         </div>
     </div>
+
+    <dl class="hero-stats">
+        <div class="hero-stat">
+            <dt>Lowongan Aktif</dt>
+            <dd>{{ $openCount }}</dd>
+        </div>
+        <div class="hero-stat">
+            <dt>Divisi Aktif</dt>
+            <dd>{{ $divisionCount }}</dd>
+        </div>
+    </dl>
 </section>
 
 <section aria-labelledby="latest-vacancies-heading">
-    <div class="page-header">
+    <div class="section-head">
         <div>
-            <h2 id="latest-vacancies-heading" style="margin: 0; font-size: 1.25rem;">Lowongan Magang Terbaru</h2>
+            <h2 id="latest-vacancies-heading" class="section-title">Lowongan Magang Terbaru</h2>
             <p class="page-subtitle">Masuk sebagai Guest untuk melihat detail lengkap dan mengajukan pendaftaran.</p>
         </div>
     </div>
 
     @if ($vacancies->isEmpty())
         <div class="card">
-            <p style="margin: 0; color: var(--text-secondary);">Belum ada lowongan magang yang dibuka saat ini.</p>
+            <div class="empty-state">
+                <strong>Belum ada lowongan</strong>
+                <p>Belum ada lowongan magang yang dibuka saat ini.</p>
+            </div>
         </div>
     @else
         <div class="cards-grid">
             @foreach ($vacancies as $vacancy)
-                <article class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
-                    <div>
-                        <span class="badge badge-info">{{ $vacancy->division->name ?? 'Umum' }}</span>
-                        <h3 style="margin: 0.65rem 0 0.4rem; font-size: 1.1rem;">{{ $vacancy->title }}</h3>
-                        <p style="margin: 0; color: var(--text-secondary); font-size: 0.9rem;">
+                <article class="card vacancy-card">
+                    <div class="vacancy-card__body">
+                        <div class="vacancy-card__top">
+                            <span class="badge badge-info">{{ $vacancy->division->name ?? 'Umum' }}</span>
+                        </div>
+                        <h3 class="vacancy-card__title">{{ $vacancy->title }}</h3>
+                        <p class="vacancy-card__excerpt">
                             {{ \Illuminate\Support\Str::limit($vacancy->description, 120) }}
                         </p>
                     </div>
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
-                        <span class="field-hint">Kuota: {{ $vacancy->quota }} peserta</span>
+                    <div class="vacancy-card__footer">
+                        <span class="field-hint">Kuota: <strong>{{ $vacancy->quota }}</strong> peserta</span>
                         @auth
                             <a href="{{ route('vacancies.show', $vacancy) }}" class="btn btn-secondary btn-sm">Lihat Detail</a>
                         @else

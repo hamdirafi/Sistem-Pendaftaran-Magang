@@ -212,4 +212,40 @@
   document.querySelectorAll('[data-print-page]').forEach((btn) => {
     btn.addEventListener('click', () => window.print());
   });
+
+  // 6. Mobile navigation toggle
+  const navToggle = document.querySelector('[data-nav-toggle]');
+  const navPanel = navToggle
+    ? document.getElementById(navToggle.getAttribute('aria-controls'))
+    : null;
+
+  if (navToggle && navPanel) {
+    const setNavOpen = (open) => {
+      navToggle.setAttribute('aria-expanded', String(open));
+      navPanel.classList.toggle('is-open', open);
+    };
+
+    navToggle.addEventListener('click', () => {
+      setNavOpen(navToggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+        setNavOpen(false);
+        navToggle.focus();
+      }
+    });
+
+    // Reset state saat layar dilebarkan kembali ke desktop
+    window.matchMedia('(min-width: 1080px)').addEventListener('change', (e) => {
+      if (e.matches) setNavOpen(false);
+    });
+  }
+
+  // 7. Konfirmasi sebelum aksi berbahaya (mis. hapus data)
+  document.querySelectorAll('form[data-confirm]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      if (!window.confirm(form.dataset.confirm)) e.preventDefault();
+    });
+  });
 })();

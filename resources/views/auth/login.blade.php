@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="auth-wrapper">
-    <section class="card card-elevated" aria-labelledby="login-heading">
+    <section class="card card-elevated auth-card" aria-labelledby="login-heading">
         <div class="auth-header">
             <h1 id="login-heading">Masuk ke Portal Magang</h1>
             <p>Gunakan akun <strong>Guest</strong> untuk melamar magang atau akun <strong>Admin</strong> untuk mengelola sistem.</p>
@@ -84,18 +84,18 @@
         </form>
 
         <div class="role-info-box">
-            <p style="margin: 0 0 0.9rem;">
+            <p>
                 Belum punya akun pelamar?
-                <a href="{{ route('register') }}" style="font-weight: 600; color: var(--brand-primary);">Daftar akun Guest</a>
+                <a href="{{ route('register') }}" class="link-strong">Daftar akun Guest</a>
             </p>
 
             <h2>Akun Default &amp; Hak Akses Role</h2>
             <div class="demo-accounts">
                 <div class="demo-account-item">
                     <div>
-                        <strong>Role Guest</strong><br>
-                        <span>Melihat lowongan &amp; membuat pendaftaran magang</span><br>
-                        <code>guest@magang.test</code> / <code>password</code>
+                        <strong>Role Guest</strong>
+                        <span>Melihat lowongan &amp; membuat pendaftaran magang</span>
+                        <span><code>guest@magang.test</code> / <code>password</code></span>
                     </div>
                     <button
                         type="button"
@@ -110,9 +110,9 @@
 
                 <div class="demo-account-item">
                     <div>
-                        <strong>Role Admin</strong><br>
-                        <span>CRUD master, lowongan, seleksi/approval &amp; laporan</span><br>
-                        <code>admin@magang.test</code> / <code>password</code>
+                        <strong>Role Admin</strong>
+                        <span>CRUD master, lowongan, seleksi/approval &amp; laporan</span>
+                        <span><code>admin@magang.test</code> / <code>password</code></span>
                     </div>
                     <button
                         type="button"

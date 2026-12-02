@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="auth-wrapper">
-    <section class="card card-elevated" aria-labelledby="register-heading">
+    <section class="card card-elevated auth-card" aria-labelledby="register-heading">
         <div class="auth-header">
             <h1 id="register-heading">Daftar Akun Guest</h1>
             <p>Buat akun pelamar untuk melihat lowongan dan mengajukan pendaftaran magang.</p>
@@ -120,7 +120,7 @@
 
         <div class="role-info-box">
             Sudah punya akun?
-            <a href="{{ route('login') }}" style="font-weight: 600; color: var(--brand-primary);">Masuk di sini</a>
+            <a href="{{ route('login') }}" class="link-strong">Masuk di sini</a>
         </div>
     </section>
 </div>

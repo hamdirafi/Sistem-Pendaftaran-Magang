@@ -10,7 +10,7 @@
     </div>
 </div>
 
-<section class="card" style="margin-bottom: 1.5rem;">
+<section class="card mb-lg" aria-label="Filter pendaftaran">
     <search>
         <form method="GET" action="{{ route('admin.applications.index') }}" class="filter-bar">
             <div class="field">
@@ -37,7 +37,7 @@
                 </select>
             </div>
 
-            <div style="display: flex; gap: 0.5rem;">
+            <div class="filter-bar-actions">
                 <button type="submit" class="btn btn-primary">Filter</button>
                 <a href="{{ route('admin.applications.index') }}" class="btn btn-secondary">Reset</a>
             </div>
@@ -47,7 +47,10 @@
 
 <section class="card">
     @if ($applications->isEmpty())
-        <p style="margin: 0; color: var(--text-secondary);">Belum ada pendaftaran yang cocok dengan filter.</p>
+        <div class="empty-state">
+            <strong>Tidak ada data</strong>
+            <p>Belum ada pendaftaran yang cocok dengan filter.</p>
+        </div>
     @else
         <div class="table-responsive">
             <table class="data-table">
@@ -65,25 +68,25 @@
                 <tbody>
                     @foreach ($applications as $app)
                         <tr>
-                            <td>
+                            <td data-label="Pelamar">
                                 <strong>{{ $app->applicant_name }}</strong><br>
                                 <span class="field-hint">{{ $app->applicant_email }} &middot; {{ $app->phone }}</span>
                             </td>
-                            <td>
+                            <td data-label="Asal Kampus / Jurusan">
                                 {{ $app->university }}<br>
                                 <span class="field-hint">{{ $app->major }} (Sem. {{ $app->semester }})</span>
                             </td>
-                            <td>
+                            <td data-label="Lowongan">
                                 <strong>{{ $app->vacancy->title ?? '-' }}</strong><br>
                                 <span class="field-hint">{{ $app->vacancy->division->name ?? '-' }}</span>
                             </td>
-                            <td>{{ $app->created_at?->format('d M Y') }}</td>
-                            <td>
-                                <span class="badge {{ $app->status->badgeClass() }}">
+                            <td data-label="Tanggal Daftar">{{ $app->created_at?->format('d M Y') }}</td>
+                            <td data-label="Status">
+                                <span class="badge badge-dot {{ $app->status->badgeClass() }}">
                                     {{ $app->status->label() }}
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Aksi">
                                 <a href="{{ route('admin.applications.show', $app) }}" class="btn btn-primary btn-sm">Detail &amp; Approval</a>
                             </td>
                         </tr>

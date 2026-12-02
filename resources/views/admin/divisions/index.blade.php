@@ -13,7 +13,11 @@
 
 <section class="card">
     @if ($divisions->isEmpty())
-        <p style="margin: 0; color: var(--text-secondary);">Belum ada data master divisi.</p>
+        <div class="empty-state">
+            <strong>Belum ada divisi</strong>
+            <p>Belum ada data master divisi.</p>
+            <a href="{{ route('admin.divisions.create') }}" class="btn btn-primary btn-sm">+ Tambah Divisi</a>
+        </div>
     @else
         <div class="table-responsive">
             <table class="data-table">
@@ -30,26 +34,26 @@
                 <tbody>
                     @foreach ($divisions as $division)
                         <tr>
-                            <td><code>{{ $division->code }}</code></td>
-                            <td>
+                            <td data-label="Kode"><code>{{ $division->code }}</code></td>
+                            <td data-label="Nama Divisi">
                                 <strong>{{ $division->name }}</strong>
                                 @if ($division->description)
                                     <div class="field-hint">{{ $division->description }}</div>
                                 @endif
                             </td>
-                            <td>{{ $division->vacancies_count }}</td>
-                            <td>
-                                <span class="badge {{ $division->is_active ? 'badge-success' : 'badge-neutral' }}">
+                            <td data-label="Jumlah Lowongan" class="num">{{ $division->vacancies_count }}</td>
+                            <td data-label="Status">
+                                <span class="badge badge-dot {{ $division->is_active ? 'badge-success' : 'badge-neutral' }}">
                                     {{ $division->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Aksi">
                                 <div class="table-actions">
                                     <a href="{{ route('admin.divisions.edit', $division) }}" class="btn btn-secondary btn-sm">Edit</a>
-                                    <form method="POST" action="{{ route('admin.divisions.destroy', $division) }}">
+                                    <form method="POST" action="{{ route('admin.divisions.destroy', $division) }}" data-confirm="Hapus divisi {{ $division->name }}? Tindakan ini tidak dapat dibatalkan.">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                        <button type="submit" class="btn btn-danger-soft btn-sm">Hapus</button>
                                     </form>
                                 </div>
                             </td>
